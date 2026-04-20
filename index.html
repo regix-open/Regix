@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <meta name="theme-color" content="#12DE37">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Diário 2026">
+    
+    <!-- Ícone Apple Touch: livro + capelo -->
+    <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgZmlsbD0iIzEyREVGRiIvPjxwYXRoIGQ9Ik0xMjggODBoMjU2djM1MkgxMjh6IiBmaWxsPSIjRkZGIiBvcGFjaXR5PSIwLjkiLz48cGF0aCBkPSJNMTQ0IDk2aDgwdjMyMGgtODB6IiBmaWxsPSIjRkZGIiBvcGFjaXR5PSIwLjYiLz48cGF0aCBkPSJNMjg4IDk2aDgwdjMyMGgtODB6IiBmaWxsPSIjRkZGIiBvcGFjaXR5PSIwLjYiLz48cGF0aCBkPSJNMjU2IDIwOGwtODAgNDB2LTIwbDgwLTQwIDgwIDQwdjIweiIgZmlsbD0iI0ZGRiIvPjxyZWN0IHg9IjE5MiIgeT0iMjU2IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjgiIGZpbGw9IiNGRkYiLz48cmVjdCB4PSIxOTIiIHk9IjI3MiIgd2lkdGg9IjgwIiBoZWlnaHQ9IjgiIGZpbGw9IiNGRkYiLz48Y2lyY2xlIGN4PSIyNTYiIGN5PSIzMjAiIHI9IjE2IiBmaWxsPSIjRkZGIi8+PC9zdmc+">
+    
+    <title>Diário 2026 • Prof. Roberto Souza</title>
+    
+    <link rel="manifest" id="pwa-manifest">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        :root {
+            --brand-green-base: rgb(18, 222, 55);
+            --brand-green-dark: rgb(8, 140, 35);
+            --brand-green-light: rgb(120, 245, 145);
+        }
+
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            -webkit-tap-highlight-color: transparent;
+            background-color: #f8fafc;
+        }
+
+        .main-container {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .header-3d {
+            background: linear-gradient(145deg, var(--brand-green-light) 0%, var(--brand-green-base) 25%, var(--brand-green-dark) 100%);
+            box-shadow: 
+                0 4px 12px rgba(0, 0, 0, 0.2),
+                inset 0 1px 4px rgba(255, 255, 255, 0.6),
+                inset 0 -4px 8px rgba(0, 0, 0, 0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .scrollable-content {
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-y: contain;
+            scroll-behavior: smooth;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 20px;
+        }
+
+        @keyframes cardEntrance {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-card {
+            animation: cardEntrance 0.2s ease-out forwards;
+            opacity: 0;
+            animation-fill-mode: forwards;
+        }
+
+        .highlight-today {
+            box-shadow: 0 0 0 3px rgba(18, 222, 55, 0.4), 0 6px 16px -6px rgba(0,0,0,0.2) !important;
+            border-color: var(--brand-green-base) !important;
+            transform: scale(1.005);
+            z-index: 10;
+            transition: all 0.25s ease;
+        }
+
+        .modal-enter {
+            animation: modalFadeIn 0.2s ease-out;
+        }
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .notes-textarea {
+            resize: vertical;
+            min-height: 160px;
+            line-height: 1.5;
+        }
+
+        .nav-item.active {
+            color: var(--brand-green-dark);
+            background: rgba(18, 222, 55, 0.08);
+            border-radius: 16px;
+        }
+
+        /* Dropdown calendário centralizado e responsivo */
+        .calendar-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            margin-top: 12px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 24px 40px -8px rgba(0,0,0,0.25), 0 0 0 1px rgba(0,0,0,0.05);
+            z-index: 100;
+            width: calc(100vw - 32px);
+            max-width: 340px;
+            padding: 16px;
+        }
+
+        .month-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        
+        .month-day {
+            aspect-ratio: 1/1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 999px;
+            transition: all 0.15s;
+        }
+        
+        .month-day.has-class {
+            background-color: #e6f7ec;
+            color: #0f6e2e;
+            font-weight: 800;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .month-day.has-class:hover {
+            background-color: #cbf0d8;
+            transform: scale(1.1);
+        }
+        
+        .month-day.has-class::after {
+            content: '';
+            position: absolute;
+            bottom: 3px;
+            width: 5px;
+            height: 5px;
+            background: #12DE37;
+            border-radius: 50%;
+        }
+        
+        .month-day.today {
+            background: var(--brand-green-base);
+            color: white;
+            box-shadow: 0 2px 8px rgba(18,222,55,0.4);
+        }
+        
+        .month-day.today::after { background: white; }
+        
+        .month-day.disabled {
+            opacity: 0.3;
+            cursor: default;
+            font-weight: 500;
+        }
+        
+        .month-day.empty { cursor: default; }
+    </style>
+</head>
+<body>
+
+    <div class="main-container">
+        <!-- Header Compacto -->
+        <header class="header-3d text-white z-50 shrink-0">
+            <div class="max-w-6xl mx-auto px-4 py-2 md:py-3">
+                <div class="flex justify-between items-center">
+                    <div class="flex items-center gap-2">
+                        <div class="bg-white/15 p-2 rounded-xl backdrop-blur-sm border border-white/30">
+                            <i data-lucide="graduation-cap" class="w-5 h-5 md:w-6 md:h-6 text-white"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-lg md:text-2xl font-black uppercase tracking-tight leading-tight">Diário 2026</h1>
+                            <p class="text-[8px] md:text-[10px] text-white/80 font-bold uppercase tracking-wider flex items-center gap-1">
+                                <i data-lucide="building" class="w-3 h-3"></i> CETI Firmina Sobreira
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center gap-1">
+                        <div class="relative">
+                            <button id="tools-menu-btn" class="bg-white/10 p-2 rounded-full border border-white/30 backdrop-blur-sm hover:bg-white/20 transition-all" title="Ferramentas">
+                                <i data-lucide="settings" class="w-4 h-4 md:w-5 md:h-5 text-white"></i>
+                            </button>
+                            <div id="tools-dropdown" class="hidden absolute right-0 top-10 w-56 bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden z-50">
+                                <div class="p-2 flex flex-col gap-1">
+                                    <button id="export-data-btn" class="flex items-center gap-3 px-4 py-3 text-slate-700 hover:bg-slate-50 rounded-xl text-sm font-medium transition-all">
+                                        <i data-lucide="download" class="w-4 h-4 text-green-600"></i> Exportar Backup
+                                    </button>
+                                    <button id="import-data-btn" class="flex items-center gap-3 px-4 py-3 text-slate-700 hover:bg-slate-50 rounded-xl text-sm font-medium transition-all">
+                                        <i data-lucide="upload" class="w-4 h-4 text-amber-600"></i> Importar Backup
+                                    </button>
+                                    <hr class="my-1 border-slate-100">
+                                    <button id="reset-all-btn" class="flex items-center gap-3 px-4 py-3 text-red-500 hover:bg-red-50 rounded-xl text-sm font-medium transition-all">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i> Resetar Tudo
+                                    </button>
+                                </div>
+                            </div>
+                            <input type="file" id="import-file-input" accept=".json,application/json" class="hidden">
+                        </div>
+
+                        <button id="pwa-install-btn" class="hidden bg-white/10 p-2 rounded-full border border-white/30 backdrop-blur-sm hover:bg-white/20 transition-all" title="Instalar App">
+                            <i data-lucide="smartphone" class="w-4 h-4 text-white"></i>
+                        </button>
+                        
+                        <div id="overdue-badge" class="p-2 rounded-full relative bg-white/10 border border-white/30 backdrop-blur-sm">
+                            <i data-lucide="bell" class="w-4 h-4 text-white"></i>
+                            <span id="overdue-count" class="absolute -top-1 -right-1 bg-red-600 w-4 h-4 rounded-full text-[9px] flex items-center justify-center font-bold text-white hidden shadow-md">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-2 pt-2 border-t border-white/20 flex flex-wrap justify-between items-center text-[10px] md:text-xs">
+                    <div class="flex items-center gap-3">
+                        <span class="font-bold flex items-center gap-1"><i data-lucide="user-circle" class="w-3 h-3"></i> Prof. Roberto Souza</span>
+                        <span class="text-white/70 hidden sm:inline">|</span>
+                        <span class="text-white/90 flex items-center gap-1"><i data-lucide="book-open" class="w-3 h-3"></i> Geo • IA • Bio • Fis • His • Qui</span>
+                    </div>
+                    <span id="current-date-display" class="font-bold bg-white/15 px-3 py-1 rounded-full text-white text-[10px]"></span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Contadores Progressivos -->
+        <div class="bg-white/90 backdrop-blur-md border-b border-slate-200/60 px-3 py-2 overflow-x-auto whitespace-nowrap custom-scrollbar shrink-0 shadow-sm">
+            <div id="stats-container" class="flex gap-3 max-w-6xl mx-auto"></div>
+        </div>
+
+        <!-- Barra de Controles -->
+        <div class="bg-white border-b border-slate-100 px-3 py-2 shadow-sm z-40 shrink-0">
+            <div class="max-w-6xl mx-auto flex flex-col gap-2">
+                <div class="flex gap-2 w-full items-center justify-between relative">
+                    <div>
+                        <button id="calendar-dropdown-btn" class="bg-slate-50 hover:bg-slate-100 px-5 py-2.5 rounded-xl text-sm font-bold text-slate-700 flex items-center gap-2 border border-slate-200 shadow-sm transition-all">
+                            <i data-lucide="calendar" class="w-4 h-4 text-green-600"></i>
+                            <span id="selected-month-display"></span>
+                            <i data-lucide="chevron-down" class="w-3 h-3 text-slate-400"></i>
+                        </button>
+                        <!-- Calendário Modificado -->
+                        <div id="calendar-dropdown-content" class="hidden calendar-dropdown">
+                            <!-- Navegação de meses reformulada para ser mais clicável -->
+                            <div class="flex items-center justify-between mb-4 bg-slate-50 p-1.5 rounded-xl border border-slate-200">
+                                <button id="prev-month-dropdown" class="p-2 hover:bg-white hover:shadow-sm rounded-lg disabled:opacity-30 disabled:cursor-not-allowed transition text-slate-700" title="Mês anterior">
+                                    <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                                </button>
+                                <span id="dropdown-month-year" class="font-black text-slate-800 text-sm uppercase tracking-wide"></span>
+                                <button id="next-month-dropdown" class="p-2 hover:bg-white hover:shadow-sm rounded-lg disabled:opacity-30 disabled:cursor-not-allowed transition text-slate-700" title="Próximo mês">
+                                    <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                                </button>
+                            </div>
+                            <div id="dropdown-calendar-grid" class="month-grid"></div>
+                            <div class="mt-4 flex justify-end">
+                                <button id="close-calendar-dropdown" class="text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 px-5 py-2.5 rounded-xl transition-all">Fechar Calendário</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="scrollToToday()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl flex items-center gap-1 shadow-md active:scale-95 transition-all font-bold text-xs">
+                        <i data-lucide="navigation" class="w-4 h-4"></i>
+                        <span>Hoje</span>
+                    </button>
+                </div>
+
+                <div class="flex gap-2">
+                    <select id="filter-status" class="flex-1 bg-slate-50 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 border-none outline-none shadow-inner">
+                        <option value="all">📋 Todas as Aulas</option>
+                        <option value="pending">⏳ Pendentes</option>
+                        <option value="overdue">⚠️ Atrasadas</option>
+                        <option value="done">✅ Registradas</option>
+                    </select>
+                    <button id="ai-advice-btn" class="bg-gradient-to-br from-green-500 to-green-600 text-white px-5 rounded-xl shadow-md shadow-green-200 active:scale-95 transition-all flex items-center gap-2 font-bold text-xs">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Assistente IA</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Área de Aulas -->
+        <div id="class-container" class="scrollable-content custom-scrollbar p-3 md:p-4">
+            <div id="class-list" class="max-w-6xl mx-auto space-y-2 pb-16"></div>
+            <div id="empty-state" class="hidden flex flex-col items-center justify-center py-16 text-center">
+                <div class="bg-slate-100 p-5 rounded-full mb-3">
+                    <i data-lucide="calendar-off" class="w-10 h-10 text-slate-400"></i>
+                </div>
+                <h3 class="text-base font-bold text-slate-700">Nenhuma aula encontrada</h3>
+                <p class="text-slate-500 text-xs max-w-xs mt-1">Ajuste os filtros para visualizar as aulas.</p>
+            </div>
+        </div>
+
+        <!-- Rodapé Mobile -->
+        <footer class="bg-white/90 backdrop-blur-md border-t border-slate-200 p-2 flex justify-around items-center sm:hidden shrink-0">
+            <button onclick="setFilter('all')" class="flex flex-col items-center p-2 nav-item active" data-f="all">
+                <i data-lucide="calendar" class="w-4 h-4"></i>
+                <span class="text-[9px] font-black mt-0.5 uppercase">Geral</span>
+            </button>
+            <button onclick="scrollToToday()" class="flex flex-col items-center p-2 text-indigo-600">
+                <i data-lucide="navigation" class="w-4 h-4"></i>
+                <span class="text-[9px] font-black mt-0.5 uppercase">Hoje</span>
+            </button>
+            <button onclick="setFilter('overdue')" class="flex flex-col items-center p-2 text-slate-400 nav-item" data-f="overdue">
+                <i data-lucide="alert-circle" class="w-4 h-4 text-red-500"></i>
+                <span class="text-[9px] font-black mt-0.5 uppercase">Atrasos</span>
+            </button>
+            <button onclick="setFilter('done')" class="flex flex-col items-center p-2 text-slate-400 nav-item" data-f="done">
+                <i data-lucide="check-circle" class="w-4 h-4 text-green-600"></i>
+                <span class="text-[9px] font-black mt-0.5 uppercase">Registros</span>
+            </button>
+        </footer>
+    </div>
+
+    <!-- Modal de Anotações -->
+    <div id="notes-modal" class="fixed inset-0 z-[110] hidden flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-slate-900/70 backdrop-blur-md modal-closer"></div>
+        <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl relative overflow-hidden flex flex-col max-h-[90vh] modal-enter">
+            <div class="bg-amber-500 p-4 text-white flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="sticky-note" class="w-5 h-5"></i>
+                    <span class="font-black text-sm uppercase">Rascunho da Aula</span>
+                </div>
+                <button class="modal-closer p-1.5 hover:bg-white/10 rounded-full"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="p-5 flex flex-col gap-4">
+                <div id="notes-context" class="bg-slate-50 p-3 rounded-xl">
+                    <p class="text-[9px] font-black text-slate-400 uppercase mb-1">Contexto</p>
+                    <p id="notes-title-display" class="font-bold text-slate-800 text-sm flex items-center gap-2"></p>
+                </div>
+                <div>
+                    <label class="text-[9px] font-black text-slate-400 uppercase mb-1 block">Anotações</label>
+                    <textarea id="notes-input" class="w-full bg-amber-50/50 border border-amber-200 rounded-xl p-4 text-slate-700 font-medium text-sm notes-textarea focus:ring-2 focus:ring-amber-300 outline-none" placeholder="O que foi trabalhado? Deixou algum trabalho ou prazo?"></textarea>
+                </div>
+                <div class="flex gap-2">
+                    <button class="modal-closer flex-1 py-3 bg-slate-100 text-slate-600 rounded-xl font-bold active:scale-95 transition-all">Cancelar</button>
+                    <button id="save-note-btn" class="flex-1 py-3 bg-amber-500 text-white rounded-xl font-black shadow-md active:scale-95 transition-all flex items-center justify-center gap-2">
+                        <i data-lucide="save" class="w-4 h-4"></i> SALVAR
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal IA -->
+    <div id="ai-modal" class="fixed inset-0 z-[100] hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="absolute inset-0 bg-slate-900/70 backdrop-blur-md modal-closer"></div>
+        <div class="bg-white w-full max-w-md rounded-t-2xl sm:rounded-2xl shadow-2xl relative overflow-hidden flex flex-col max-h-[85vh] modal-enter">
+            <div class="bg-gradient-to-r from-green-600 to-emerald-600 p-4 text-white flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="bot" class="w-5 h-5"></i>
+                    <span class="font-black text-sm uppercase">Assistente Roberto Souza</span>
+                </div>
+                <button class="modal-closer p-1.5 hover:bg-white/10 rounded-full"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div id="modal-content" class="p-5 overflow-y-auto text-sm text-slate-700 leading-relaxed font-medium space-y-3">
+                <div class="flex items-center gap-3 text-slate-500">
+                    <i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i>
+                    <span>Analisando seus dados...</span>
+                </div>
+            </div>
+            <div class="p-3 bg-slate-50 border-t border-slate-100 flex justify-end">
+                <button class="modal-closer bg-slate-200 hover:bg-slate-300 text-slate-700 px-5 py-2 rounded-lg font-bold text-xs transition-all">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // PWA Manifest setup
+        (function() {
+            const manifest = {
+                "name": "Diário 2026 - Prof. Roberto Souza",
+                "short_name": "Diário2026",
+                "start_url": ".",
+                "display": "standalone",
+                "background_color": "#f8fafc",
+                "theme_color": "#12DE37",
+                "icons": [{"src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgZmlsbD0iIzEyREVGRiIvPjxwYXRoIGQ9Ik0xMjggODBoMjU2djM1MkgxMjh6IiBmaWxsPSIjRkZGIiBvcGFjaXR5PSIwLjkiLz48cGF0aCBkPSJNMTQ0IDk2aDgwdjMyMGgtODB6IiBmaWxsPSIjRkZGIiBvcGFjaXR5PSIwLjYiLz48cGF0aCBkPSJNMjg4IDk2aDgwdjMyMGgtODB6IiBmaWxsPSIjRkZGIiBvcGFjaXR5PSIwLjYiLz48cGF0aCBkPSJNMjU2IDIwOGwtODAgNDB2LTIwbDgwLTQwIDgwIDQwdjIweiIgZmlsbD0iI0ZGRiIvPjxyZWN0IHg9IjE5MiIgeT0iMjU2IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjgiIGZpbGw9IiNGRkYiLz48cmVjdCB4PSIxOTIiIHk9IjI3MiIgd2lkdGg9IjgwIiBoZWlnaHQ9IjgiIGZpbGw9IiNGRkYiLz48Y2lyY2xlIGN4PSIyNTYiIGN5PSIzMjAiIHI9IjE2IiBmaWxsPSIjRkZGIi8+PC9zdmc+", "sizes": "512x512", "type": "image/svg+xml"}]
+            };
+            document.getElementById('pwa-manifest').href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], {type: 'application/json'}));
+            let deferredPrompt;
+            const installBtn = document.getElementById('pwa-install-btn');
+            window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; installBtn.classList.remove('hidden'); });
+            installBtn.addEventListener('click', async () => { if(deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; installBtn.classList.add('hidden'); }});
+        })();
+
+        // Configurações
+        const calendarConfig = {
+            start: new Date(2026, 1, 19),
+            end: new Date(2026, 11, 22),
+            holidays: ['2026-02-16','2026-02-17','2026-02-18','2026-04-02','2026-04-03','2026-04-21','2026-05-01','2026-06-04','2026-09-07','2026-10-12','2026-10-15','2026-10-19','2026-10-30','2026-11-02','2026-11-20','2026-12-08'],
+            vacation: { start: new Date(2026, 6, 13), end: new Date(2026, 6, 27) },
+            events: [{ date: '2026-03-16', name: '1º Miniteste' }, { date: '2026-04-23', name: '1º Simula+' }, { date: '2026-05-18', name: 'Simulado ENEM' }, { date: '2026-11-01', name: 'ENEM Dia 1' }]
+        };
+
+        const classroomMetas = {
+            "9º AM-Geografia": 80, "9º AM-Inteligência Artificial": 40, "2º SB-Geografia": 40, "2º SC-Geografia": 40,
+            "3º AM-Geografia": 40, "3º BM-Geografia": 40, "3º BM-Geografia (Sábado)": 40,
+            "3º BM-História": 40, "3º BM-Física": 40, "3º BM-Biologia": 40, "3º BM-Química": 40
+        };
+
+        const schedule = [
+            { day: 3, time: "09:20-10:20", subject: "Geografia", class: "9º AM" },
+            { day: 5, time: "10:20-11:20", subject: "Geografia", class: "9º AM" },
+            { day: 3, time: "08:00-09:00", subject: "Inteligência Artificial", class: "9º AM" },
+            { day: 5, time: "08:00-09:00", subject: "Geografia", class: "2º SB" },
+            { day: 3, time: "07:00-08:00", subject: "Geografia", class: "2º SC" },
+            { day: 5, time: "09:20-10:20", subject: "Geografia", class: "3º AM" },
+            { day: 5, time: "07:00-08:00", subject: "Geografia", class: "3º BM" },
+            { day: 6, time: "07:00-08:00", subject: "Física", class: "3º BM", isSat: true },
+            { day: 6, time: "08:00-09:00", subject: "História", class: "3º BM", isSat: true },
+            { day: 6, time: "09:20-10:20", subject: "Química", class: "3º BM", isSat: true },
+            { day: 6, time: "10:20-11:20", subject: "Geografia (Sábado)", class: "3º BM", isSat: true },
+            { day: 6, time: "11:20-12:20", subject: "Biologia", class: "3º BM", isSat: true }
+        ];
+
+        let state = { registrations: {}, notes: {} };
+        let allClasses = [];
+        let currentFilter = 'all';
+        
+        // Inicializa o calendário com Janeiro de 2026 por padrão (mês 0)
+        let currentDisplayMonth = new Date(2026, 0, 1); 
+        let activeNoteId = null;
+
+        function loadState() {
+            try {
+                const r = localStorage.getItem('diario_roberto_regs_v2');
+                const n = localStorage.getItem('diario_roberto_notes_v2');
+                if (r) state.registrations = JSON.parse(r);
+                if (n) state.notes = JSON.parse(n);
+            } catch(e) {}
+        }
+        function saveState() {
+            localStorage.setItem('diario_roberto_regs_v2', JSON.stringify(state.registrations));
+            localStorage.setItem('diario_roberto_notes_v2', JSON.stringify(state.notes));
+        }
+
+        function generateAllClasses() {
+            const classes = [];
+            let cur = new Date(calendarConfig.start);
+            const today = new Date(); today.setHours(0,0,0,0);
+            while (cur <= calendarConfig.end) {
+                const dateStr = cur.toISOString().split('T')[0];
+                const day = cur.getDay();
+                const isHoliday = calendarConfig.holidays.includes(dateStr);
+                const isVacation = cur >= calendarConfig.vacation.start && cur <= calendarConfig.vacation.end;
+                if (!isHoliday && !isVacation) {
+                    schedule.forEach(s => {
+                        if (s.day === day) {
+                            classes.push({ 
+                                id: `${dateStr}-${s.class}-${s.subject}-${s.time}`,
+                                date: new Date(cur), dateStr, ...s,
+                                isOverdue: cur < today && !state.registrations[`${dateStr}-${s.class}-${s.subject}-${s.time}`]
+                            });
+                        }
+                    });
+                }
+                cur.setDate(cur.getDate() + 1);
+            }
+            return classes;
+        }
+
+        function render() {
+            const container = document.getElementById('class-list');
+            const emptyState = document.getElementById('empty-state');
+            const filtered = allClasses.filter(c => {
+                if (currentFilter === 'pending') return !state.registrations[c.id];
+                if (currentFilter === 'done') return state.registrations[c.id];
+                if (currentFilter === 'overdue') return c.isOverdue;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = '';
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                container.innerHTML = '';
+                filtered.slice(0, 200).forEach((item, idx) => {
+                    const done = state.registrations[item.id];
+                    const hasNote = state.notes[item.id]?.trim();
+                    const div = document.createElement('div');
+                    div.setAttribute('data-date', item.dateStr);
+                    div.className = `animate-card flex items-center justify-between p-3 bg-white rounded-xl border shadow-sm ${done ? 'border-green-200 bg-green-50/30' : item.isOverdue ? 'border-red-200 bg-red-50/30' : 'border-slate-200'}`;
+                    div.style.animationDelay = `${idx * 0.01}s`;
+                    div.innerHTML = `
+                        <div class="flex items-center gap-3 min-w-0 flex-1">
+                            <div class="w-12 h-12 rounded-lg flex flex-col items-center justify-center font-black shrink-0 ${done ? 'bg-green-600 text-white' : item.isOverdue ? 'bg-red-500 text-white' : 'bg-slate-100 text-slate-600'}">
+                                <span class="text-[8px] uppercase">${item.date.toLocaleDateString('pt-BR', { month: 'short' }).replace('.','')}</span>
+                                <span class="text-base leading-none">${item.date.getDate()}</span>
+                            </div>
+                            <div class="truncate">
+                                <div class="flex items-center gap-1 mb-0.5">
+                                    <span class="text-[8px] font-black px-1.5 py-0.5 rounded-full ${item.isSat ? 'bg-amber-100 text-amber-700' : 'bg-green-100 text-green-700'}">${item.class}</span>
+                                    <h3 class="font-bold text-slate-800 text-xs truncate uppercase">${item.subject}</h3>
+                                </div>
+                                <p class="text-[10px] text-slate-400 font-bold flex items-center gap-1">
+                                    <i data-lucide="clock" class="w-3 h-3"></i> ${item.time}
+                                    ${hasNote ? '<span class="ml-1 text-amber-500"><i data-lucide="sticky-note" class="w-3 h-3"></i></span>' : ''}
+                                </p>
+                            </div>
+                        </div>
+                        <div class="flex gap-1 shrink-0 ml-2">
+                            <button onclick="openNoteModal('${item.id}')" class="p-2 ${hasNote ? 'bg-amber-500 text-white' : 'bg-amber-50 text-amber-600'} rounded-lg border ${hasNote ? 'border-amber-600' : 'border-amber-200'} active:scale-95">
+                                <i data-lucide="sticky-note" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="toggleReg('${item.id}')" class="p-2 border-2 rounded-lg ${done ? 'bg-green-600 border-green-600 text-white' : 'border-slate-200 text-slate-300'}">
+                                <i data-lucide="${done ? 'check-circle' : 'circle'}" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+                    `;
+                    container.appendChild(div);
+                });
+            }
+            lucide.createIcons();
+            updateMetaAndStats();
+            updateActiveNav();
+            document.getElementById('selected-month-display').innerText = currentDisplayMonth.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+        }
+
+        function updateMetaAndStats() {
+            const overdue = allClasses.filter(c => c.isOverdue).length;
+            const badge = document.getElementById('overdue-count');
+            if (overdue) { badge.innerText = overdue > 99 ? '99+' : overdue; badge.classList.remove('hidden'); }
+            else badge.classList.add('hidden');
+            document.getElementById('current-date-display').innerText = new Date().toLocaleDateString('pt-BR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            renderStats();
+        }
+
+        function renderStats() {
+            const stats = {};
+            Object.keys(classroomMetas).forEach(k => stats[k] = { done: 0, total: classroomMetas[k] });
+            allClasses.forEach(i => { const k = `${i.class}-${i.subject}`; if (state.registrations[i.id] && stats[k]) stats[k].done++; });
+            const container = document.getElementById('stats-container');
+            container.innerHTML = '';
+            Object.entries(stats).forEach(([k, val]) => {
+                const p = Math.min(100, (val.done / val.total) * 100);
+                const div = document.createElement('div');
+                div.className = "inline-block bg-white rounded-xl p-3 min-w-[140px] shadow-sm border border-slate-200/80";
+                div.innerHTML = `<p class="text-[8px] font-black text-slate-400 uppercase mb-1">${k}</p>
+                    <div class="flex items-end justify-between"><span class="text-lg font-black text-slate-800">${val.done}/${val.total}</span><span class="text-[10px] font-bold ${p>=75?'text-green-600':p>=40?'text-amber-600':'text-slate-400'}">${Math.floor(p)}%</span></div>
+                    <div class="w-full bg-slate-200 h-1 rounded-full mt-1"><div class="bg-green-500 h-full transition-all" style="width:${p}%"></div></div>`;
+                container.appendChild(div);
+            });
+        }
+
+        function updateActiveNav() {
+            document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.f === currentFilter));
+        }
+
+        // Calendário Dropdown Atualizado
+        function renderDropdownCalendar() {
+            const year = currentDisplayMonth.getFullYear();
+            const month = currentDisplayMonth.getMonth();
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            const startDayOfWeek = firstDay.getDay();
+            
+            document.getElementById('dropdown-month-year').innerText = firstDay.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+            
+            const daysInMonth = lastDay.getDate();
+            const todayStr = new Date().toISOString().split('T')[0];
+            const daysWithClass = new Set(allClasses.map(c => c.dateStr));
+            
+            let html = `<div class="month-grid">`;
+            ['D','S','T','Q','Q','S','S'].forEach(d => html += `<div class="text-[10px] font-bold text-slate-400 py-1 text-center">${d}</div>`);
+            
+            let dayCount = 1;
+            for (let i = 0; i < 6; i++) {
+                for (let j = 0; j < 7; j++) {
+                    if (i === 0 && j < startDayOfWeek) {
+                        html += `<div class="month-day empty"></div>`;
+                    } else if (dayCount <= daysInMonth) {
+                        const date = new Date(year, month, dayCount);
+                        const dateStr = date.toISOString().split('T')[0];
+                        const hasClass = daysWithClass.has(dateStr);
+                        const isToday = dateStr === todayStr;
+                        
+                        // Somente dias com aula são clicáveis
+                        if (hasClass) {
+                            html += `<div class="month-day has-class ${isToday ? 'today' : ''}" onclick="jumpToDate('${dateStr}')">${dayCount}</div>`;
+                        } else {
+                            html += `<div class="month-day disabled ${isToday ? 'bg-slate-200 rounded-full' : ''}">${dayCount}</div>`;
+                        }
+                        
+                        dayCount++;
+                    } else {
+                        html += `<div class="month-day empty"></div>`;
+                    }
+                }
+            }
+            html += `</div>`;
+            document.getElementById('dropdown-calendar-grid').innerHTML = html;
+            document.getElementById('selected-month-display').innerText = firstDay.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+            
+            lucide.createIcons();
+            updateDropdownNavButtons();
+        }
+
+        function updateDropdownNavButtons() {
+            const prevBtn = document.getElementById('prev-month-dropdown');
+            const nextBtn = document.getElementById('next-month-dropdown');
+            // Limites de navegação: Janeiro de 2026 a Dezembro de 2026
+            const minMonth = new Date(2026, 0, 1); 
+            const maxMonth = new Date(2026, 11, 1); 
+            const current = new Date(currentDisplayMonth.getFullYear(), currentDisplayMonth.getMonth(), 1);
+            
+            prevBtn.disabled = current <= minMonth;
+            prevBtn.classList.toggle('opacity-30', prevBtn.disabled);
+            nextBtn.disabled = current >= maxMonth;
+            nextBtn.classList.toggle('opacity-30', nextBtn.disabled);
+        }
+
+        window.jumpToDate = (dateStr) => {
+            document.getElementById('calendar-dropdown-content').classList.add('hidden');
+            
+            // Força a visualização para "Todas as Aulas" para garantir que a data seja encontrada
+            if (currentFilter !== 'all') {
+                currentFilter = 'all';
+                document.getElementById('filter-status').value = 'all';
+                render();
+            }
+            
+            // Pequeno delay para permitir a renderização caso o filtro tenha mudado
+            setTimeout(() => {
+                const el = document.querySelector(`[data-date="${dateStr}"]`);
+                if (el) {
+                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    el.classList.add('highlight-today');
+                    setTimeout(() => el.classList.remove('highlight-today'), 2500);
+                }
+            }, 50);
+        };
+
+        window.toggleReg = (id) => {
+            state.registrations[id] = !state.registrations[id];
+            saveState();
+            allClasses = generateAllClasses();
+            render();
+        };
+
+        window.openNoteModal = (id) => {
+            const item = allClasses.find(c => c.id === id);
+            if (!item) return;
+            activeNoteId = id;
+            document.getElementById('notes-title-display').innerHTML = `<i data-lucide="info" class="w-4 h-4 text-amber-500"></i> ${item.subject} - ${item.class} (${item.date.toLocaleDateString('pt-BR')})`;
+            document.getElementById('notes-input').value = state.notes[id] || '';
+            document.getElementById('notes-modal').classList.remove('hidden');
+            document.getElementById('notes-input').focus();
+            lucide.createIcons();
+        };
+
+        window.scrollToToday = () => {
+            if (currentFilter !== 'all') {
+                currentFilter = 'all';
+                document.getElementById('filter-status').value = 'all';
+                render();
+            }
+            const todayStr = new Date().toISOString().split('T')[0];
+            const el = document.querySelector(`[data-date="${todayStr}"]`);
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                el.classList.add('highlight-today');
+                setTimeout(() => el.classList.remove('highlight-today'), 3000);
+            }
+        };
+
+        window.setFilter = (f) => { currentFilter = f; document.getElementById('filter-status').value = f; render(); };
+
+        function generateAIInsights() {
+            const total = allClasses.length;
+            const regs = Object.keys(state.registrations).length;
+            const overdue = allClasses.filter(c => c.isOverdue).length;
+            const progresso = (regs / total) * 100;
+            let recomendacoes = [];
+            if (overdue > 5) recomendacoes.push(`⚠️ ${overdue} aulas atrasadas. Atualize o diário.`);
+            else if (overdue > 0) recomendacoes.push(`📌 ${overdue} aulas pendentes.`);
+            else recomendacoes.push(`✅ Nenhuma aula atrasada!`);
+            const nextEvent = calendarConfig.events.find(e => new Date(e.date) > new Date());
+            if (nextEvent) {
+                const dias = Math.ceil((new Date(nextEvent.date) - new Date()) / 86400000);
+                recomendacoes.push(`📅 ${nextEvent.name} em ${dias} dias (${new Date(nextEvent.date).toLocaleDateString('pt-BR')}).`);
+            }
+            const turmas = {};
+            allClasses.forEach(c => { const k = `${c.class}-${c.subject}`; if(!turmas[k]) turmas[k]={total:0,done:0,overdue:0}; turmas[k].total++; if(state.registrations[c.id]) turmas[k].done++; if(c.isOverdue) turmas[k].overdue++; });
+            const atrasadas = Object.entries(turmas).filter(([k,v])=>v.overdue>0).sort((a,b)=>b[1].overdue-a[1].overdue);
+            if (atrasadas.length) recomendacoes.push(`🎯 Foco: ${atrasadas[0][0]} com ${atrasadas[0][1].overdue} atrasos.`);
+            
+            document.getElementById('modal-content').innerHTML = `
+                <div class="bg-gradient-to-r from-green-50 to-emerald-50 p-4 rounded-xl">
+                    <div class="flex items-center gap-2 mb-2"><i data-lucide="brain" class="w-5 h-5 text-green-700"></i><h4 class="font-black">Análise Inteligente</h4></div>
+                    <div class="flex justify-between border-b border-green-200 pb-1 mb-2"><span>Progresso geral</span><span class="font-black text-green-700">${Math.floor(progresso)}%</span></div>
+                    <ul class="space-y-2 text-xs">${recomendacoes.map(r => `<li class="flex gap-2"><span class="text-green-600">▹</span>${r}</li>`).join('')}</ul>
+                </div>
+                <div class="bg-slate-50 p-3 rounded-lg"><p class="text-[10px] font-black uppercase mb-1">Resumo</p><div class="grid grid-cols-2 gap-1">${Object.entries(turmas).slice(0,6).map(([k,v])=>`<div class="bg-white p-1.5 rounded"><p class="text-[9px] font-bold truncate">${k}</p><p class="text-xs font-black ${v.overdue?'text-red-600':''}">${v.done}/${v.total} ${v.overdue?'⚠️'+v.overdue:''}</p></div>`).join('')}</div></div>`;
+            lucide.createIcons();
+        }
+
+        function exportData() {
+            const backup = { version:"2.0", exportDate: new Date().toISOString(), registrations: state.registrations, notes: state.notes };
+            const blob = new Blob([JSON.stringify(backup,null,2)], {type:'application/json'});
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `diario_roberto_${new Date().toISOString().split('T')[0]}.json`; a.click();
+        }
+        function importData(file) {
+            const reader = new FileReader();
+            reader.onload = e => {
+                try {
+                    const d = JSON.parse(e.target.result);
+                    if(d.registrations && d.notes) { state.registrations = d.registrations; state.notes = d.notes; saveState(); allClasses = generateAllClasses(); render(); alert('✅ Importado!'); }
+                } catch { alert('Arquivo inválido'); }
+                document.getElementById('import-file-input').value = '';
+            };
+            reader.readAsText(file);
+        }
+        function resetAllData() {
+            if(confirm('Apagar TUDO?')) { state.registrations = {}; state.notes = {}; saveState(); allClasses = generateAllClasses(); render(); }
+        }
+
+        window.onload = () => {
+            loadState();
+            allClasses = generateAllClasses();
+            render();
+            
+            document.getElementById('save-note-btn').onclick = () => {
+                if (activeNoteId) {
+                    const val = document.getElementById('notes-input').value.trim();
+                    if (val) state.notes[activeNoteId] = val; else delete state.notes[activeNoteId];
+                    saveState();
+                    document.getElementById('notes-modal').classList.add('hidden');
+                    render();
+                }
+            };
+            document.querySelectorAll('.modal-closer').forEach(b => b.addEventListener('click', (e) => {
+                if (e.target === b || b.classList.contains('modal-closer')) {
+                    document.getElementById('notes-modal').classList.add('hidden');
+                    document.getElementById('ai-modal').classList.add('hidden');
+                    document.getElementById('tools-dropdown').classList.add('hidden');
+                    document.getElementById('calendar-dropdown-content').classList.add('hidden');
+                }
+            }));
+            document.getElementById('filter-status').addEventListener('change', e => { currentFilter = e.target.value; render(); });
+            document.getElementById('ai-advice-btn').addEventListener('click', () => { generateAIInsights(); document.getElementById('ai-modal').classList.remove('hidden'); });
+            
+            const toolsBtn = document.getElementById('tools-menu-btn'), toolsDrop = document.getElementById('tools-dropdown');
+            toolsBtn.addEventListener('click', e => { e.stopPropagation(); toolsDrop.classList.toggle('hidden'); });
+            
+            const calBtn = document.getElementById('calendar-dropdown-btn');
+            const calDrop = document.getElementById('calendar-dropdown-content');
+            
+            calBtn.addEventListener('click', e => { 
+                e.stopPropagation(); 
+                calDrop.classList.toggle('hidden'); 
+                if (!calDrop.classList.contains('hidden')) renderDropdownCalendar(); 
+            });
+            
+            // Navegação - Setas Calendário
+            document.getElementById('prev-month-dropdown').addEventListener('click', (e) => {
+                e.stopPropagation(); // Previne o dropdown de fechar
+                const minMonth = new Date(2026, 0, 1);
+                const newMonth = new Date(currentDisplayMonth);
+                newMonth.setMonth(newMonth.getMonth() - 1);
+                if (newMonth >= minMonth) { 
+                    currentDisplayMonth = newMonth; 
+                    renderDropdownCalendar(); 
+                }
+            });
+            
+            document.getElementById('next-month-dropdown').addEventListener('click', (e) => {
+                e.stopPropagation(); // Previne o dropdown de fechar
+                const maxMonth = new Date(2026, 11, 1);
+                const newMonth = new Date(currentDisplayMonth);
+                newMonth.setMonth(newMonth.getMonth() + 1);
+                if (newMonth <= maxMonth) { 
+                    currentDisplayMonth = newMonth; 
+                    renderDropdownCalendar(); 
+                }
+            });
+            
+            document.getElementById('close-calendar-dropdown').addEventListener('click', () => calDrop.classList.add('hidden'));
+            
+            // Impede cliques DENTRO do calendário de fechar o calendário acidentalmente (se não for nas datas)
+            calDrop.addEventListener('click', (e) => { e.stopPropagation(); });
+            
+            document.addEventListener('click', (e) => {
+                if (!toolsBtn.contains(e.target) && !toolsDrop.contains(e.target)) toolsDrop.classList.add('hidden');
+                if (!calBtn.contains(e.target) && !calDrop.contains(e.target)) calDrop.classList.add('hidden');
+            });
+            
+            document.getElementById('export-data-btn').addEventListener('click', exportData);
+            document.getElementById('import-data-btn').addEventListener('click', () => document.getElementById('import-file-input').click());
+            document.getElementById('import-file-input').addEventListener('change', e => { if(e.target.files[0]) importData(e.target.files[0]); });
+            document.getElementById('reset-all-btn').addEventListener('click', resetAllData);
+        };
+    </script>
+</body>
+</html>
+
+
+```
